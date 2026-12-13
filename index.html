@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tracker Pribadi V6 - Imron J.</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#FF6B00">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial}body{background:#FFF7F0;padding-bottom:90px;transition:.3s}
 body.dark{background:#121212;color:#eee}body.dark .card,body.dark .weather-card{background:#1E1E1E;color:#eee}body.dark .week div,body.dark .stat{background:#2A2A2A}body.dark .mode-card{background:#1E1E1E;border-color:#333;color:#eee}body.dark #status{background:#2A2A2A;color:#eee}body.dark input{background:#2A2A2A;color:#fff}
@@ -53,4 +55,8 @@ function stop(){tracking=false;clearInterval(timer);if(watchId)navigator.geoloca
 function buatStory(){let c=document.getElementById('storyCanvas'),x=c.getContext('2d');let g=x.createLinearGradient(0,0,0,1920);g.addColorStop(0,'#FF6B00');g.addColorStop(1,'#E65100');x.fillStyle=g;x.fillRect(0,0,1080,1920);x.fillStyle='white';x.font='bold 32px Arial';x.fillText('🧡 TRACKER PRIBADI - '+mode.toUpperCase(),60,80);x.font='bold 170px Arial';x.fillText(totalDist.toFixed(1)+' KM',60,500);x.fillStyle='rgba(255,255,255,.95)';x.fillRect(40,650,1000,650);x.fillStyle='#E65100';x.font='bold 44px Arial';x.fillText('⏰ '+document.getElementById('waktu').innerText,80,730);x.fillText('🏎️ MAKS '+Math.round(maxSpeed)+' km/jam',80,820);x.fillText('⛰️ TANJAKAN '+Math.round(climb)+' m',80,910);x.fillText('🔥 '+Math.round(totalDist*55)+' Kalori',80,1000);x.fillText('📍 '+markers.length+' Titik',80,1090);x.fillText('🌧️ Mendung Gelap - Lupa Jas Hujan!',80,1180);let a=document.createElement('a');a.download='story.png';a.href=c.toDataURL();a.click();alert('📸 Story berhasil diunduh!');}
 function exportGPX(){if(path.length<2){alert('❌ Belum ada rute! Tracking dulu!');return;}let g='<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1"><trk><name>Tracker Pribadi - '+mode+'</name><trkseg>';path.forEach(p=>{g+='<trkpt lat="'+p.lat+'" lon="'+p.lng+'"></trkpt>';});g+='</trkseg></trk>';markers.forEach(m=>{g+='<wpt lat="'+m.lat+'" lon="'+m.lng+'"><name>'+m.nama+'</name></wpt>';});g+='</gpx>';let b=new Blob([g],{type:'application/gpx+xml'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='tracker-pribadi-'+mode+'-'+new Date().toISOString().slice(0,10)+'.gpx';a.click();alert('✅ GPX berhasil diunduh! Jarak: '+totalDist.toFixed(2)+' KM');}
 function importGPX(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=function(ev){let txt=ev.target.result;let pts=[...txt.matchAll(/lat="([^"]+)" lon="([^"]+)"/g)];if(pts.length==0){alert('❌ File GPX kosong!');return;}path=[];pts.forEach(m=>{path.push({lat:parseFloat(m[1]),lng:parseFloat(m[2])});});centerLat=path[0].lat;centerLon=path[0].lng;lastPos=path[path.length-1];totalDist=0;for(let i=1;i<path.length;i++){totalDist+=haversine(path[i-1],path[i]);}document.getElementById('jarak').innerText=totalDist.toFixed(2).replace('.',',')+' KM';drawMap();alert('✅ GPX berhasil dibuka! '+path.length+' titik • '+totalDist.toFixed(2)+' KM');};r.readAsText(f);}
-</script></body></html>
+</script>
+<script>
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('./sw.js'); }
+</script>
+</body></html>
