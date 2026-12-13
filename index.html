@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Tracker V17.7 - HD Ora Burek!</title>
+<title>Tracker V17.8 - Peta Pas + Hapus Balik!</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -13,7 +13,7 @@ body{background:#0f172a;color:white;padding:12px;padding-bottom:30px}
 .header{text-align:center;padding:12px 0}.header h1{font-size:24px;color:#FC4C02}.header p{color:#94a3b8;font-size:13px}
 .card{background:#1e293b;border-radius:16px;padding:14px;margin-top:12px;border:1px solid #334155}
 .btn{width:100%;padding:15px;border:none;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;margin-top:10px}
-.btn-oranye{background:#FC4C02;color:white}.btn-hijau{background:#22c55e;color:white}.btn-biru{background:#3b82f6;color:white}
+.btn-oranye{background:#FC4C02;color:white}.btn-hijau{background:#22c55e;color:white}.btn-biru{background:#3b82f6;color:white}.btn-merah{background:#ef4444;color:white}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 .kotak{background:#0f172a;border-radius:12px;padding:12px;text-align:center;border:1px solid #334155}.kotak b{font-size:20px;display:block;color:#FC4C02}.kotak span{font-size:11px;color:#94a3b8}
 #map{height:360px;border-radius:14px;margin-top:12px;border:2px solid #334155}
@@ -22,7 +22,8 @@ input[type=file]{display:none}
 .mode-btn{padding:13px 5px;border-radius:12px;border:2px solid #334155;background:#0f172a;color:#94a3b8;font-size:13px;font-weight:700;cursor:pointer}
 .mode-btn.aktif{border-color:#FC4C02;background:#431407;color:white}
 input[type=text]{width:100%;padding:13px;border-radius:10px;background:#0f172a;border:1px solid #334155;color:white;margin-top:8px;font-size:14px}
-.hist-item{background:#0f172a;border-radius:12px;padding:12px;margin-top:8px;border:1px solid #334155}
+.hist-item{background:#0f172a;border-radius:12px;padding:12px;margin-top:8px;border:1px solid #334155;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.btn-hapus{background:#ef4444;color:white;border:none;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0}
 .elev-box{background:#0f172a;border-radius:12px;padding:12px;margin-top:12px;border:1px solid #334155}
 canvas.elevCanvas{width:100%;height:110px;display:block;margin-top:8px;border-radius:8px;background:#020617}
 .elev-info{display:flex;justify-content:space-between;font-size:11px;color:#94a3b8;margin-top:6px}
@@ -42,7 +43,7 @@ canvas.elevCanvas{width:100%;height:110px;display:block;margin-top:8px;border-ra
 </style>
 </head>
 <body>
-<div class="header"><h1>🏃 TRACKER V17.7 HD</h1><p>HD Ora Burek! • Peta Pas • Presisi!</p></div>
+<div class="header"><h1>🏃 TRACKER V17.8</h1><p>Peta Pas Utuh! • Tombol Hapus Balik! • HD!</p></div>
 <div class="card"><h3 style="font-size:14px;color:#94a3b8">📊 TOTAL</h3><div class="grid3" style="margin-top:10px"><div class="kotak"><b id="totalKm">0 KM</b><span>TOTAL</span></div><div class="kotak"><b id="totalKali">0x</b><span>KEGIATAN</span></div><div class="kotak"><b id="totalElev">0 m</b><span>TOTAL ELEV</span></div></div></div>
 <div class="card"><h3 style="font-size:14px;color:#94a3b8">📝 JUDUL KEGIATAN</h3><input type="text" id="judulKegiatan" value="Bromo Run Walk"></div>
 <div class="card"><h3 style="font-size:14px;color:#94a3b8">🚦 MODE</h3><div class="mode-grid"><button class="mode-btn" id="btnJalan" onclick="pilihMode('jalan')">🚶<br>JALAN</button><button class="mode-btn aktif" id="btnLari" onclick="pilihMode('lari')">🏃<br>LARI</button><button class="mode-btn" id="btnMotor" onclick="pilihMode('motor')">🏍️<br>MOTOR</button></div></div>
@@ -51,20 +52,20 @@ canvas.elevCanvas{width:100%;height:110px;display:block;margin-top:8px;border-ra
 <div id="map"></div>
 <div class="card"><h3 style="font-size:14px;color:#94a3b8">📊 HASIL</h3><div class="grid" style="margin-top:10px"><div class="kotak"><b id="statJarak">0 KM</b><span>JARAK</span></div><div class="kotak"><b id="statWaktu">0</b><span>DURASI</span></div><div class="kotak"><b id="statElev">0 m</b><span>KENAIKAN ELEV</span></div><div class="kotak"><b id="statPace">--</b><span>PACE</span></div></div>
 <div class="elev-box"><h4>⛰️ GRAFIK ELEVASI - NAIK TURUN</h4><canvas id="elevChart" class="elevCanvas" width="1020" height="330"></canvas><div class="elev-info"><span id="elevMin">Min: - m</span><span id="elevMax">Max: - m</span><span id="elevGain">Naik: - m</span></div></div>
-<button class="btn btn-oranye" onclick="bukaStory()">🔥 BUAT STORY TRACKER - HD!</button>
+<button class="btn btn-oranye" onclick="bukaStory()">🔥 BUAT STORY TRACKER - PETA PAS!</button>
 </div>
 </div>
-<div class="card"><h3 style="font-size:14px;color:#94a3b8">🕘 HISTORI</h3><div id="listHistori" style="margin-top:8px"></div></div>
+<div class="card"><h3 style="font-size:14px;color:#94a3b8">🕘 HISTORI</h3><div id="listHistori" style="margin-top:8px"></div><button class="btn btn-merah" id="btnHapusSemua" onclick="hapusSemuaHistori()" style="display:none">🗑️ HAPUS SEMUA HISTORI</button></div>
 
 <div id="storyOverlay">
 <button id="floatClose" onclick="tutupStory()">✕</button>
-<button id="floatDownload" onclick="downloadStory()">📸 DOWNLOAD - HD!</button>
+<button id="floatDownload" onclick="downloadStory()">📸 DOWNLOAD - HD PAS!</button>
 <div id="storyMap"></div>
 <div class="story-bottom">
 <div class="story-top-row"><div class="story-judul" id="sJudul">Bromo Run Walk</div><div class="story-strava">TRACKER</div></div>
 <div class="story-elev-box"><div style="display:flex;justify-content:space-between;font-size:11px;color:#ddd"><span>⛰️ ELEVASI - NAIK TURUN</span><span id="sElevInfo">422 m • Max 2520 m</span></div><canvas id="storyElevChart" style="width:100%;height:62px;display:block;margin-top:4px" width="1020" height="186"></canvas></div>
 <div class="story-stats"><div><span>Jarak</span><b id="sJarak">21,23 km</b></div><div><span>Kenaikan Elev.</span><b id="sElev">422 m</b></div><div><span>Waktu</span><b id="sWaktu">5j 44m</b></div></div>
-<p style="font-size:11px;color:#888;margin-top:10px;text-align:center">TRACKER V17.7 HD • Krebet, Malang • Peta Asli OpenStreetMap</p>
+<p style="font-size:11px;color:#888;margin-top:10px;text-align:center">TRACKER V17.8 • Krebet, Malang • Peta Asli OpenStreetMap</p>
 </div>
 </div>
 
@@ -94,7 +95,7 @@ function gambarGrafik(canvasId, titik){
   let ctx=cv.getContext('2d'); let W=cv.width, H=cv.height;
   ctx.clearRect(0,0,W,H);
   let elevs=titik.map(t=>t[2]||0); let min=Math.min(...elevs); let max=Math.max(...elevs); let range=(max-min)||1;
-  let scale = W / 340; // HD scale - ben garis e tajem
+  let scale = W / 340;
   ctx.strokeStyle='rgba(255,255,255,.12)'; ctx.lineWidth=1*scale;
   for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(0,H*i/4);ctx.lineTo(W,H*i/4);ctx.stroke();}
   ctx.beginPath(); ctx.moveTo(0,H);
@@ -115,14 +116,24 @@ function prosesData(titik,jarakMeter,durasiDetik,elev,simpan){
   document.getElementById('statElev').innerText=elev+" m";
   let paceDetik=km>0?durasiDetik/km:0;let pm=Math.floor(paceDetik/60);let ps=Math.round(paceDetik%60);
   document.getElementById('statPace').innerText=modeAktif=='motor'?Math.round(km/(durasiDetik/3600))+" km/jam":pm+":"+String(ps).padStart(2,'0')+" /KM";
-  if(map)map.remove(); map=L.map('map',{zoomControl:true}).setView([titik[0][0],titik[0][1]],13);
+  if(map)map.remove(); map=L.map('map').setView([titik[0][0],titik[0][1]],13);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap',detectRetina:true,maxZoom:19}).addTo(map);
   let latlngs=titik.map(t=>[t[0],t[1]]); let poly=L.polyline(latlngs,{color:'#FC4C02',weight:4,lineJoin:'round',lineCap:'round'}).addTo(map);
-  L.marker(latlngs[0]).addTo(map).bindPopup("🏁 MULAI"); L.marker(latlngs[latlngs.length-1]).addTo(map).bindPopup("🏆 SELESAI"); map.fitBounds(poly.getBounds(),{padding:[25,25]});
+  L.marker(latlngs[0]).addTo(map).bindPopup("🏁 MULAI"); L.marker(latlngs[latlngs.length-1]).addTo(map).bindPopup("🏆 SELESAI");
+  map.fitBounds(poly.getBounds(),{padding:[30,30],maxZoom:14});
   let info=gambarGrafik('elevChart',titik);
   if(info){document.getElementById('elevMin').innerText='Min: '+info.min+' m';document.getElementById('elevMax').innerText='Max: '+info.max+' m';document.getElementById('elevGain').innerText='Naik: '+elev+' m';}
   if(simpan){histori.unshift({judul:document.getElementById('judulKegiatan').value||'Lari',jarak:km,waktu:formatWaktu(durasiDetik),elev:elev,tgl:new Date().toLocaleDateString('id-ID')});localStorage.setItem('tracker_histori_v17',JSON.stringify(histori));tampilHistori();}
   document.getElementById('hasil').scrollIntoView({behavior:'smooth'});
+}
+// FUNGSI PAS-NO PETA - DIPAKE BERKALI-KALI!
+function pasNoPetaStory(){
+  if(!storyMap || !dataTitik.length) return;
+  let ll=dataTitik.map(t=>[t[0],t[1]]);
+  let bounds=L.latLngBounds(ll);
+  storyMap.invalidateSize();
+  // Padding gede 70px + maxZoom 13 ben jalur e mlebu kabeh, gak kepotong!
+  storyMap.fitBounds(bounds,{paddingTopLeft:[70,70],paddingBottomRight:[70,70],maxZoom:13});
 }
 function bukaStory(){
   document.getElementById('storyOverlay').style.display='flex';
@@ -136,40 +147,53 @@ function bukaStory(){
   setTimeout(()=>{
     if(storyMap)storyMap.remove();
     storyMap=L.map('storyMap',{zoomControl:false,attributionControl:false,zoomSnap:0.25}).setView([dataTitik[0][0],dataTitik[0][1]],12);
-    // PETA HD RETINA!
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{detectRetina:true,maxZoom:19}).addTo(storyMap);
     let latlngs=dataTitik.map(t=>[t[0],t[1]]);
-    let poly=L.polyline(latlngs,{color:'#FC4C02',weight:4,lineJoin:'round',lineCap:'round'}).addTo(storyMap);
-    storyMap.invalidateSize();
-    storyMap.fitBounds(poly.getBounds(),{paddingTopLeft:[40,40],paddingBottomRight:[40,40]});
-    setTimeout(()=>{ storyMap.invalidateSize(); storyMap.fitBounds(poly.getBounds(),{paddingTopLeft:[40,40],paddingBottomRight:[40,40]}); },400);
+    L.polyline(latlngs,{color:'#FC4C02',weight:4,lineJoin:'round',lineCap:'round'}).addTo(storyMap);
+    // PAS-NO 3x - ben tenan pas!
+    pasNoPetaStory();
+    setTimeout(pasNoPetaStory,400);
+    setTimeout(pasNoPetaStory,900);
     gambarGrafik('storyElevChart',dataTitik);
   },250);
 }
 function tutupStory(){document.getElementById('storyOverlay').style.display='none'; try{ if(document.exitFullscreen) document.exitFullscreen(); }catch(e){} }
-// DOWNLOAD HD - SCALE 3, KUALITAS 1.0!
 async function downloadStory(){
-  if(storyMap){ try{ let ll=dataTitik.map(t=>[t[0],t[1]]); storyMap.invalidateSize(); storyMap.fitBounds(L.latLngBounds(ll),{paddingTopLeft:[40,40],paddingBottomRight:[40,40]}); }catch(e){} }
+  pasNoPetaStory();
+  await new Promise(r=>setTimeout(r,500));
   let btnDL=document.getElementById('floatDownload');
   let btnClose=document.getElementById('floatClose');
   btnDL.classList.add('hide-ui'); btnClose.classList.add('hide-ui');
   await new Promise(r=>setTimeout(r,700));
   try{
     let el=document.getElementById('storyOverlay');
-    // HD: scale 3 = 3x lipat, gambar e 1200px+!
     let canvas=await html2canvas(el,{useCORS:true,scale:3,backgroundColor:'#000',width:el.offsetWidth,height:el.offsetHeight,windowWidth:el.offsetWidth,windowHeight:el.offsetHeight,logging:false});
     let a=document.createElement('a');a.download='story-tracker-HD-'+Date.now()+'.png';a.href=canvas.toDataURL('image/png',1.0);a.click();
-    alert('✅ HD KE-DOWNLOAD! Ukuran e 3x lipat, tajem, gak burek! Cek Galeri, zoom en, mesti tajem!');
-  }catch(e){ alert('HP e gak kuat HD, coba cara manual: Tombol wes ilang, saiki Screenshot (Power + Volume Mudun) - iku yo HD!'); }
+    alert('✅ HD + PAS! Cek Galeri: Jalur e utuh, gak kepotong, tajem!');
+  }catch(e){ alert('Tombol wes ilang, saiki Screenshot (Power + Volume Mudun) - peta e wes pas!'); }
   setTimeout(()=>{btnDL.classList.remove('hide-ui');btnClose.classList.remove('hide-ui');},800);
+}
+// TOMBOL HAPUS HISTORI - BALIK!
+function hapusHistori(index){
+  if(!confirm('Hapus histori "'+histori[index].judul+' - '+histori[index].jarak.toFixed(2)+' KM" ?')) return;
+  histori.splice(index,1);
+  localStorage.setItem('tracker_histori_v17',JSON.stringify(histori));
+  tampilHistori();
+}
+function hapusSemuaHistori(){
+  if(!confirm('Hapus SEMUA histori? Total '+histori.length+' kegiatan bakal ilang!')) return;
+  histori=[];
+  localStorage.setItem('tracker_histori_v17',JSON.stringify(histori));
+  tampilHistori();
 }
 function tampilHistori(){
   let el=document.getElementById('listHistori');let tot=0,totElev=0;histori.forEach(h=>{tot+=h.jarak;totElev+=h.elev;});
   document.getElementById('totalKm').innerText=tot.toFixed(1)+" KM";document.getElementById('totalKali').innerText=histori.length+"x";document.getElementById('totalElev').innerText=totElev+" m";
+  document.getElementById('btnHapusSemua').style.display=histori.length>0?'block':'none';
   if(histori.length==0){el.innerHTML='<p style="color:#94a3b8;font-size:13px">Belum ada histori</p>';return;}
-  el.innerHTML='';histori.forEach(h=>{el.innerHTML+=`<div class="hist-item"><div><b>${h.judul} - ${h.jarak.toFixed(2)} KM</b><span style="font-size:12px;color:#94a3b8">${h.tgl} • ${h.waktu} • Elev ${h.elev} m</span></div></div>`;});
+  el.innerHTML='';histori.forEach((h,i)=>{el.innerHTML+=`<div class="hist-item"><div><b>${h.judul} - ${h.jarak.toFixed(2)} KM</b><span style="font-size:12px;color:#94a3b8">${h.tgl} • ${h.waktu} • Elev ${h.elev} m</span></div><button class="btn-hapus" onclick="hapusHistori(${i})">🗑️ Hapus</button></div>`;});
 }
 tampilHistori();
 </script>
 </body>
-                                                                                               </html>
+                                                                           </html>
