@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Tracker V17.4 - Grafik Elevasi Balik!</title>
+<title>Tracker V17.5 - Download Presisi!</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -23,55 +23,49 @@ input[type=file]{display:none}
 .mode-btn.aktif{border-color:#FC4C02;background:#431407;color:white}
 input[type=text]{width:100%;padding:13px;border-radius:10px;background:#0f172a;border:1px solid #334155;color:white;margin-top:8px;font-size:14px}
 .hist-item{background:#0f172a;border-radius:12px;padding:12px;margin-top:8px;border:1px solid #334155}
-/* GRAFIK ELEVASI */
 .elev-box{background:#0f172a;border-radius:12px;padding:12px;margin-top:12px;border:1px solid #334155}
-.elev-box h4{font-size:13px;color:#94a3b8}
 canvas.elevCanvas{width:100%;height:110px;display:block;margin-top:8px;border-radius:8px;background:#020617}
 .elev-info{display:flex;justify-content:space-between;font-size:11px;color:#94a3b8;margin-top:6px}
-#storyOverlay{position:fixed;top:0;left:0;right:0;bottom:0;background:#000;z-index:999;display:none;flex-direction:column;height:100dvh;width:100vw}
-#storyMap{flex:1;position:relative;width:100%}
+/* STORY V17.5 - GAK NUMPUK, PRESISI! */
+#storyOverlay{position:fixed;top:0;left:0;right:0;bottom:0;background:#000;z-index:999;display:none;flex-direction:column;height:100dvh;width:100vw;overflow:hidden}
+#storyMap{height:58%;width:100%;position:relative;flex-shrink:0}
 #storyMap .leaflet-container{height:100%!important;width:100%!important;border-radius:0}
-.story-bottom{background:linear-gradient(to top,rgba(0,0,0,.98),rgba(0,0,0,.75));padding:12px 14px 40px;margin-top:-175px;position:relative;z-index:10;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+.story-bottom{background:#000;padding:14px 14px 18px;flex:1;display:flex;flex-direction:column;justify-content:flex-start;border-top:2px solid #222}
 .story-top-row{display:flex;justify-content:space-between;align-items:center}
-.story-judul{font-size:19px;font-weight:800}
-.story-strava{font-size:18px;font-weight:900;letter-spacing:1px;color:white;font-style:italic}
-.story-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px}
-.story-stats div span{font-size:11px;color:#bbb;display:block}.story-stats div b{font-size:18px}
-#floatDownload{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#FC4C02;color:white;border:none;padding:14px 22px;border-radius:30px;font-weight:800;z-index:1001;box-shadow:0 4px 20px rgba(0,0,0,.7);white-space:nowrap;font-size:14px}
-#floatClose{position:absolute;top:12px;right:12px;background:rgba(0,0,0,.7);color:white;border:1px solid #fff;border-radius:50%;width:36px;height:36px;font-size:16px;z-index:1001}
+.story-judul{font-size:20px;font-weight:800}
+.story-strava{font-size:19px;font-weight:900;letter-spacing:1px;color:white;font-style:italic}
+.story-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px;background:#111;border-radius:12px;padding:12px}
+.story-stats div span{font-size:11px;color:#aaa;display:block}.story-stats div b{font-size:19px;color:#fff}
+.story-elev-box{background:#111;border-radius:12px;padding:10px;margin-top:10px}
+#floatDownload{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#FC4C02;color:white;border:none;padding:12px 20px;border-radius:30px;font-weight:800;z-index:1001;box-shadow:0 4px 20px rgba(0,0,0,.7);white-space:nowrap;font-size:13px}
+#floatClose{position:absolute;top:52px;right:12px;background:rgba(0,0,0,.7);color:white;border:1px solid #fff;border-radius:50%;width:36px;height:36px;font-size:16px;z-index:1001}
 .hide-ui{display:none !important}
 </style>
 </head>
 <body>
-<div class="header"><h1>🏃 TRACKER V17.4</h1><p>Grafik Elevasi Balik! • Story Resik • Fullscreen</p></div>
+<div class="header"><h1>🏃 TRACKER V17.5</h1><p>Download Presisi • TRACKER + Jarak Mesti Metu!</p></div>
 <div class="card"><h3 style="font-size:14px;color:#94a3b8">📊 TOTAL</h3><div class="grid3" style="margin-top:10px"><div class="kotak"><b id="totalKm">0 KM</b><span>TOTAL</span></div><div class="kotak"><b id="totalKali">0x</b><span>KEGIATAN</span></div><div class="kotak"><b id="totalElev">0 m</b><span>TOTAL ELEV</span></div></div></div>
-<div class="card"><h3 style="font-size:14px;color:#94a3b8">📝 JUDUL KEGIATAN</h3><input type="text" id="judulKegiatan" value="Bromo Run Walk" placeholder="Contoh: Bromo Run Walk"></div>
+<div class="card"><h3 style="font-size:14px;color:#94a3b8">📝 JUDUL KEGIATAN</h3><input type="text" id="judulKegiatan" value="Bromo Run Walk"></div>
 <div class="card"><h3 style="font-size:14px;color:#94a3b8">🚦 MODE</h3><div class="mode-grid"><button class="mode-btn" id="btnJalan" onclick="pilihMode('jalan')">🚶<br>JALAN</button><button class="mode-btn aktif" id="btnLari" onclick="pilihMode('lari')">🏃<br>LARI</button><button class="mode-btn" id="btnMotor" onclick="pilihMode('motor')">🏍️<br>MOTOR</button></div></div>
 <div class="card"><h3 style="font-size:14px;color:#94a3b8">📥 IMPORT GPX</h3><label class="btn btn-hijau" style="display:block;text-align:center" for="fileGpx">📥 IMPORT GPX</label><input type="file" id="fileGpx" accept=".gpx"><button class="btn btn-biru" onclick="contohBromo()">🌋 LIHAT CONTOH BROMO</button></div>
-
 <div id="hasil" style="display:none">
 <div id="map"></div>
 <div class="card"><h3 style="font-size:14px;color:#94a3b8">📊 HASIL</h3><div class="grid" style="margin-top:10px"><div class="kotak"><b id="statJarak">0 KM</b><span>JARAK</span></div><div class="kotak"><b id="statWaktu">0</b><span>DURASI</span></div><div class="kotak"><b id="statElev">0 m</b><span>KENAIKAN ELEV</span></div><div class="kotak"><b id="statPace">--</b><span>PACE</span></div></div>
-
-<!-- GRAFIK ELEVASI NENG APLIKASI - IKI SING PENTING! -->
-<div class="elev-box"><h4>⛰️ GRAFIK ELEVASI - NAIK TURUN</h4><canvas id="elevChart" class="elevCanvas" width="340" height="110"></canvas><div class="elev-info"><span id="elevMin">Min: - m</span><span id="elevMax">Max: - m</span><span id="elevGain">Naik: - m</span></div><p style="font-size:11px;color:#64748b;margin-top:4px">Grafik iki ketok nanjak e neng ndi, puncak e neng ndi! Persis Strava!</p></div>
-
-<button class="btn btn-oranye" onclick="bukaStory()">🔥 BUAT STORY TRACKER - ONO GRAFIK E!</button>
-<p style="font-size:12px;color:#94a3b8;text-align:center;margin-top:8px">Story e saiki ono grafik e barang, luweh Waaah!</p>
+<div class="elev-box"><h4>⛰️ GRAFIK ELEVASI - NAIK TURUN</h4><canvas id="elevChart" class="elevCanvas" width="340" height="110"></canvas><div class="elev-info"><span id="elevMin">Min: - m</span><span id="elevMax">Max: - m</span><span id="elevGain">Naik: - m</span></div></div>
+<button class="btn btn-oranye" onclick="bukaStory()">🔥 BUAT STORY TRACKER - PRESISI!</button>
 </div>
 </div>
 <div class="card"><h3 style="font-size:14px;color:#94a3b8">🕘 HISTORI</h3><div id="listHistori" style="margin-top:8px"></div></div>
 
 <div id="storyOverlay">
 <button id="floatClose" onclick="tutupStory()">✕</button>
-<button id="floatDownload" onclick="downloadStory()">📸 DOWNLOAD - RESIK!</button>
+<button id="floatDownload" onclick="downloadStory()">📸 DOWNLOAD - PRESISI!</button>
 <div id="storyMap"></div>
 <div class="story-bottom">
-<!-- GRAFIK ELEVASI NENG STORY -->
-<div style="background:rgba(255,255,255,.08);border-radius:10px;padding:8px 10px 6px;margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:11px;color:#ddd"><span>⛰️ ELEVASI</span><span id="sElevInfo">422 m • Max 2520 m</span></div><canvas id="storyElevChart" style="width:100%;height:55px;display:block;margin-top:4px" width="340" height="55"></canvas></div>
 <div class="story-top-row"><div class="story-judul" id="sJudul">Bromo Run Walk</div><div class="story-strava">TRACKER</div></div>
+<div class="story-elev-box"><div style="display:flex;justify-content:space-between;font-size:11px;color:#ddd"><span>⛰️ ELEVASI - NAIK TURUN</span><span id="sElevInfo">422 m • Max 2520 m</span></div><canvas id="storyElevChart" style="width:100%;height:62px;display:block;margin-top:4px" width="340" height="62"></canvas></div>
 <div class="story-stats"><div><span>Jarak</span><b id="sJarak">21,23 km</b></div><div><span>Kenaikan Elev.</span><b id="sElev">422 m</b></div><div><span>Waktu</span><b id="sWaktu">5j 44m</b></div></div>
-<p style="font-size:11px;color:#888;margin-top:10px">TRACKER V17.4 • Krebet, Malang</p>
+<p style="font-size:11px;color:#888;margin-top:10px;text-align:center">TRACKER V17.5 • Krebet, Malang • Peta Asli OpenStreetMap</p>
 </div>
 </div>
 
@@ -96,27 +90,20 @@ document.getElementById('fileGpx').addEventListener('change',function(e){
 });
 function hitungJarak(a,b,c,d){let R=6371000;let dLat=(c-a)*Math.PI/180;let dLon=(d-b)*Math.PI/180;let x=Math.sin(dLat/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(dLon/2)**2;return R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));}
 function formatWaktu(detik){let j=Math.floor(detik/3600);let m=Math.round((detik%3600)/60);if(j>0)return j+"j "+m+"m";return m+"m";}
-// FUNGSI GAMBAR GRAFIK ELEVASI - IKI KUNCINE!
-function gambarGrafik(canvasId, titik, warna){
+function gambarGrafik(canvasId, titik){
   let cv=document.getElementById(canvasId); if(!cv||!titik||titik.length<2) return;
   let ctx=cv.getContext('2d'); let W=cv.width, H=cv.height;
   ctx.clearRect(0,0,W,H);
   let elevs=titik.map(t=>t[2]||0); let min=Math.min(...elevs); let max=Math.max(...elevs); let range=(max-min)||1;
-  // Garis grid
   ctx.strokeStyle='rgba(255,255,255,.12)'; ctx.lineWidth=1;
   for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(0,H*i/4);ctx.lineTo(W,H*i/4);ctx.stroke();}
-  // Area + Garis
   ctx.beginPath(); ctx.moveTo(0,H);
   elevs.forEach((e,i)=>{let x=i/(elevs.length-1)*W; let y=H-8-((e-min)/range)*(H-18); if(i==0)ctx.moveTo(x,y); else ctx.lineTo(x,y);});
-  ctx.lineTo(W,H); ctx.closePath();
-  ctx.fillStyle=warna=='story'?'rgba(252,76,2,.35)':'rgba(252,76,2,.25)'; ctx.fill();
-  ctx.beginPath();
-  elevs.forEach((e,i)=>{let x=i/(elevs.length-1)*W; let y=H-8-((e-min)/range)*(H-18); if(i==0)ctx.moveTo(x,y); else ctx.lineTo(x,y);});
+  ctx.lineTo(W,H); ctx.closePath(); ctx.fillStyle='rgba(252,76,2,.28)'; ctx.fill();
+  ctx.beginPath(); elevs.forEach((e,i)=>{let x=i/(elevs.length-1)*W; let y=H-8-((e-min)/range)*(H-18); if(i==0)ctx.moveTo(x,y); else ctx.lineTo(x,y);});
   ctx.strokeStyle='#FC4C02'; ctx.lineWidth=2.5; ctx.stroke();
-  // Titik puncak
   let idxMax=elevs.indexOf(max); let xM=idxMax/(elevs.length-1)*W; let yM=H-8-((max-min)/range)*(H-18);
   ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(xM,yM,4,0,Math.PI*2); ctx.fill();
-  ctx.fillStyle='#FC4C02'; ctx.beginPath(); ctx.arc(xM,yM,2.5,0,Math.PI*2); ctx.fill();
   return {min,max};
 }
 function prosesData(titik,jarakMeter,durasiDetik,elev,simpan){
@@ -132,8 +119,7 @@ function prosesData(titik,jarakMeter,durasiDetik,elev,simpan){
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
   let latlngs=titik.map(t=>[t[0],t[1]]); let poly=L.polyline(latlngs,{color:'#FC4C02',weight:4}).addTo(map);
   L.marker(latlngs[0]).addTo(map).bindPopup("🏁 MULAI"); L.marker(latlngs[latlngs.length-1]).addTo(map).bindPopup("🏆 SELESAI"); map.fitBounds(poly.getBounds());
-  // GAMBAR GRAFIK NENG APLIKASI
-  let info=gambarGrafik('elevChart',titik,'app');
+  let info=gambarGrafik('elevChart',titik);
   if(info){document.getElementById('elevMin').innerText='Min: '+info.min+' m';document.getElementById('elevMax').innerText='Max: '+info.max+' m';document.getElementById('elevGain').innerText='Naik: '+elev+' m';}
   if(simpan){histori.unshift({judul:document.getElementById('judulKegiatan').value||'Lari',jarak:km,waktu:formatWaktu(durasiDetik),elev:elev,tgl:new Date().toLocaleDateString('id-ID')});localStorage.setItem('tracker_histori_v17',JSON.stringify(histori));tampilHistori();}
   document.getElementById('hasil').scrollIntoView({behavior:'smooth'});
@@ -153,24 +139,26 @@ function bukaStory(){
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(storyMap);
     let latlngs=dataTitik.map(t=>[t[0],t[1]]);
     let poly=L.polyline(latlngs,{color:'#FC4C02',weight:5}).addTo(storyMap);
-    storyMap.fitBounds(poly.getBounds(),{padding:[20,20]});
-    // GAMBAR GRAFIK NENG STORY
-    gambarGrafik('storyElevChart',dataTitik,'story');
-  },100);
+    storyMap.fitBounds(poly.getBounds(),{padding:[15,15]});
+    gambarGrafik('storyElevChart',dataTitik);
+  },150);
 }
 function tutupStory(){document.getElementById('storyOverlay').style.display='none'; try{ if(document.exitFullscreen) document.exitFullscreen(); }catch(e){} }
+// DOWNLOAD PRESISI - GAK PAKE SCALE 2, GAK PAKE MARGIN NEGATIF!
 async function downloadStory(){
   let btnDL=document.getElementById('floatDownload');
   let btnClose=document.getElementById('floatClose');
   btnDL.classList.add('hide-ui'); btnClose.classList.add('hide-ui');
-  await new Promise(r=>setTimeout(r,400));
+  await new Promise(r=>setTimeout(r,600));
   try{
     let el=document.getElementById('storyOverlay');
-    let canvas=await html2canvas(el,{useCORS:true,scale:2,backgroundColor:'#000'});
+    let canvas=await html2canvas(el,{useCORS:true,scale:1,backgroundColor:'#000',width:el.offsetWidth,height:el.offsetHeight,windowWidth:el.offsetWidth,windowHeight:el.offsetHeight});
     let a=document.createElement('a');a.download='story-tracker-'+Date.now()+'.png';a.href=canvas.toDataURL('image/png');a.click();
-    alert('✅ RESIK + ONO GRAFIK E! Gak ono tombol HP, gak ono emot! Langsung upload neng WA!');
-  }catch(e){alert('Pencet DOWNLOAD, tombol e ilang, terus Screenshot - grafik e tetep ketok!');}
-  setTimeout(()=>{btnDL.classList.remove('hide-ui');btnClose.classList.remove('hide-ui');},600);
+    alert('✅ DOWNLOAD PRESISI! Cek Galeri: Peta + Bromo Run Walk + TRACKER + Jarak + Grafik kabeh metu!');
+  }catch(e){
+    alert('Download otomatis gagal, cara manual: Tombol wes ilang, saiki Screenshot (Power + Volume Mudun) - hasil e persis sing sampean delok!');
+  }
+  setTimeout(()=>{btnDL.classList.remove('hide-ui');btnClose.classList.remove('hide-ui');},800);
 }
 function tampilHistori(){
   let el=document.getElementById('listHistori');let tot=0,totElev=0;histori.forEach(h=>{tot+=h.jarak;totElev+=h.elev;});
@@ -181,4 +169,4 @@ function tampilHistori(){
 tampilHistori();
 </script>
 </body>
-                                                                                                                                                                                                                                  </html>
+                                                                                                                                                                                                                                                                                                                                                                             </html>
