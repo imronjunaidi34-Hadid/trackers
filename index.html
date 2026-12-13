@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Tracker V18.3 - Tanpa Background!</title>
+<title>Tracker V18.5 - Judul Ngisor + Tanpa Krebet!</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -27,20 +27,18 @@ input[type=text]{width:100%;padding:13px;border-radius:10px;background:#0f172a;b
 .elev-box{background:#0f172a;border-radius:12px;padding:12px;margin-top:12px;border:1px solid #334155}
 canvas.elevCanvas{width:100%;height:110px;display:block;margin-top:8px;border-radius:8px;background:#020617}
 .elev-info{display:flex;justify-content:space-between;font-size:11px;color:#94a3b8;margin-top:6px}
-/* STORY V18.3 - TANPA BACKGROUND! PETA FULL + TULISAN MELAYANG! */
-#storyOverlay{position:fixed;top:0;left:0;right:0;bottom:0;background:transparent;z-index:999;display:none;flex-direction:column;height:100dvh;width:100vw;overflow:hidden}
-#storyMap{height:100%;width:100%;position:absolute;top:0;left:0;right:0;bottom:0;background:#fff}
-#storyMap .leaflet-container{height:100%!important;width:100%!important;border-radius:0;background:#fff}
-/* Tulisan melayang - TANPA BACKGROUND, kari bayangan tipis ben ketok! */
-.story-float-top{position:absolute;top:14px;left:16px;right:16px;z-index:1000;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+#storyOverlay{position:fixed;top:0;left:0;right:0;bottom:0;background:#fff;z-index:999;display:none;flex-direction:column;height:100dvh;width:100vw;overflow:hidden}
+#storyMap{height:100%;width:100%;position:absolute;top:0;left:0;right:0;bottom:0;background:#a7d489}
+#storyMap .leaflet-container{height:100%!important;width:100%!important;border-radius:0;background:#a7d489}
+/* V18.5: NDUWUR RESIK, JUDUL PINDAH NGISOR PAS GARIS IJO! */
+.story-float-bottom{position:absolute;left:16px;right:16px;bottom:16px;z-index:1000;pointer-events:none}
+.story-top-row-bottom{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid rgba(0,0,0,.15);margin-bottom:12px}
 .story-judul{font-size:22px;font-weight:800;color:#111;text-shadow:0 1px 0 #fff,0 0 8px #fff,0 0 12px #fff}
 .story-strava{font-size:19px;font-weight:900;letter-spacing:1px;color:#111;font-style:italic;text-shadow:0 1px 0 #fff,0 0 8px #fff}
-.story-float-bottom{position:absolute;left:16px;right:16px;bottom:16px;z-index:1000;pointer-events:none}
-.story-stats{ display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;background:transparent;padding:0}
-.story-stats div{text-align:left;padding:0 8px;border-right:1px solid rgba(0,0,0,.2)}.story-stats div:last-child{border-right:none}.story-stats div:first-child{padding-left:0}
-.story-stats div span{font-size:11px;color:#333;display:block;text-shadow:0 1px 0 #fff,0 0 6px #fff}.story-stats div b{font-size:19px;color:#111;text-shadow:0 1px 0 #fff,0 0 8px #fff}
-.story-elev-label{display:flex;justify-content:space-between;font-size:11px;color:#333;text-shadow:0 1px 0 #fff,0 0 6px #fff;margin-top:14px}
-.story-credit{font-size:11px;color:#555;text-align:center;margin-top:10px;text-shadow:0 1px 0 #fff}
+.story-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;background:transparent;padding:0}
+.story-stats div{text-align:left;padding:0 8px;border-right:1px solid rgba(0,0,0,.25)}.story-stats div:last-child{border-right:none}.story-stats div:first-child{padding-left:0}
+.story-stats div span{font-size:11px;color:#222;display:block;text-shadow:0 1px 0 #fff,0 0 6px #fff}.story-stats div b{font-size:19px;color:#111;text-shadow:0 1px 0 #fff,0 0 8px #fff}
+.story-elev-label{display:flex;justify-content:space-between;font-size:11px;color:#222;text-shadow:0 1px 0 #fff,0 0 6px #fff;margin-top:14px}
 #floatDownload{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#111;color:white;border:none;padding:12px 20px;border-radius:30px;font-weight:800;z-index:1001;box-shadow:0 4px 20px rgba(0,0,0,.3);white-space:nowrap;font-size:13px}
 #floatTengah{position:absolute;top:52px;left:50%;transform:translateX(-50%);background:#fff;color:#000;border:1px solid #ddd;padding:8px 16px;border-radius:20px;font-weight:700;z-index:1001;font-size:12px;box-shadow:0 2px 10px rgba(0,0,0,.2)}
 #floatClose{position:absolute;top:52px;right:12px;background:rgba(0,0,0,.7);color:white;border:1px solid #fff;border-radius:50%;width:36px;height:36px;font-size:16px;z-index:1001}
@@ -48,7 +46,7 @@ canvas.elevCanvas{width:100%;height:110px;display:block;margin-top:8px;border-ra
 </style>
 </head>
 <body>
-<div class="header"><h1>🏃 TRACKER V18.3</h1><p>Tanpa Background! • Peta Full! • + Sepeda!</p></div>
+<div class="header"><h1>🏃 TRACKER V18.5</h1><p>Judul Ngisor! • Tanpa Krebet! • + Sepeda!</p></div>
 <div class="card"><h3 style="font-size:14px;color:#94a3b8">📊 TOTAL</h3><div class="grid3" style="margin-top:10px"><div class="kotak"><b id="totalKm">0 KM</b><span>TOTAL</span></div><div class="kotak"><b id="totalKali">0x</b><span>KEGIATAN</span></div><div class="kotak"><b id="totalElev">0 m</b><span>TOTAL ELEV</span></div></div></div>
 <div class="card"><h3 style="font-size:14px;color:#94a3b8">📝 JUDUL KEGIATAN</h3><input type="text" id="judulKegiatan" value="Bromo Run Walk"></div>
 <div class="card"><h3 style="font-size:14px;color:#94a3b8">🚦 MODE</h3><div class="mode-grid"><button class="mode-btn" id="btnJalan" onclick="pilihMode('jalan')">🚶<br>JALAN</button><button class="mode-btn aktif" id="btnLari" onclick="pilihMode('lari')">🏃<br>LARI</button><button class="mode-btn" id="btnSepeda" onclick="pilihMode('sepeda')">🚲<br>SEPEDA</button><button class="mode-btn" id="btnMotor" onclick="pilihMode('motor')">🏍️<br>MOTOR</button></div></div>
@@ -57,22 +55,23 @@ canvas.elevCanvas{width:100%;height:110px;display:block;margin-top:8px;border-ra
 <div id="map"></div>
 <div class="card"><h3 style="font-size:14px;color:#94a3b8">📊 HASIL</h3><div class="grid" style="margin-top:10px"><div class="kotak"><b id="statJarak">0 KM</b><span>JARAK</span></div><div class="kotak"><b id="statWaktu">0</b><span>DURASI</span></div><div class="kotak"><b id="statElev">0 m</b><span>KENAIKAN ELEV</span></div><div class="kotak"><b id="statPace">--</b><span id="labelPace">PACE</span></div></div>
 <div class="elev-box"><h4>⛰️ GRAFIK ELEVASI - NAIK TURUN</h4><canvas id="elevChart" class="elevCanvas" width="1020" height="330"></canvas><div class="elev-info"><span id="elevMin">Min: - m</span><span id="elevMax">Max: - m</span><span id="elevGain">Naik: - m</span></div></div>
-<button class="btn btn-oranye" onclick="bukaStory()">🔥 BUAT STORY TRACKER - TANPA BACKGROUND!</button>
+<button class="btn btn-oranye" onclick="bukaStory()">🔥 BUAT STORY TRACKER - JUDUL NGISOR!</button>
 </div>
 </div>
 <div class="card"><h3 style="font-size:14px;color:#94a3b8">🕘 HISTORI</h3><div id="listHistori" style="margin-top:8px"></div><button class="btn btn-merah" id="btnHapusSemua" onclick="hapusSemuaHistori()" style="display:none">🗑️ HAPUS SEMUA HISTORI</button></div>
 
 <div id="storyOverlay">
 <button id="floatClose" onclick="tutupStory()">✕</button>
-<button id="floatDownload" onclick="downloadStory()">📸 DOWNLOAD - TANPA BACKGROUND!</button>
+<button id="floatDownload" onclick="downloadStory()">📸 DOWNLOAD - JUDUL NGISOR!</button>
 <button id="floatTengah" onclick="pasNoPetaStory()">🎯 TENGAH-NO MANEH</button>
 <div id="storyMap"></div>
-<div class="story-float-top"><div class="story-judul" id="sJudul">Bromo Run Walk</div><div class="story-strava">TRACKER</div></div>
 <div class="story-float-bottom">
+<!-- 1. JUDUL PINDAH NGISOR, PAS GARIS IJO! -->
+<div class="story-top-row-bottom"><div class="story-judul" id="sJudul">Bromo Run Walk</div><div class="story-strava">TRACKER</div></div>
 <div class="story-stats"><div><span>Jarak</span><b id="sJarak">21,23 km</b></div><div><span>Kenaikan Elev.</span><b id="sElev">422 m</b></div><div><span>Waktu</span><b id="sWaktu">5j 44m</b></div></div>
 <div class="story-elev-label"><span>ELEVASI - NAIK TURUN</span><span id="sElevInfo">422 m • Max 2520 m</span></div>
 <canvas id="storyElevChart" style="width:100%;height:62px;display:block;margin-top:6px;background:transparent" width="1020" height="186"></canvas>
-<p class="story-credit">TRACKER V18.3 • Krebet, Malang</p>
+<!-- 2. TULISAN KREBET, MALANG WES DIHAPUS! GAK ONO MANEH! -->
 </div>
 </div>
 
@@ -109,7 +108,6 @@ function gambarGrafik(canvasId, titik, untukStory){
   let elevs=titik.map(t=>t[2]||0); let min=Math.min(...elevs); let max=Math.max(...elevs); let range=(max-min)||1;
   let scale = W / 340;
   if(untukStory){
-    // TANPA BACKGROUND: canvas transparan, garis ireng tok!
     ctx.strokeStyle='rgba(0,0,0,.15)'; ctx.lineWidth=1*scale;
     for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(0,H*i/4);ctx.lineTo(W,H*i/4);ctx.stroke();}
     ctx.beginPath(); ctx.moveTo(0,H);
@@ -190,7 +188,7 @@ function bukaStory(){
     if(storyMap)storyMap.remove();
     let tz=hitungTengahZoom(dataTitik);
     storyMap=L.map('storyMap',{zoomControl:false,attributionControl:false}).setView([tz.lat,tz.lon],tz.zoom);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{detectRetina:true,maxZoom:19}).addTo(storyMap);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{detectRetina:true,maxZoom:19,crossOrigin:true}).addTo(storyMap);
     let latlngs=dataTitik.map(t=>[t[0],t[1]]);
     L.polyline(latlngs,{color:'#111',weight:5,lineJoin:'round',lineCap:'round'}).addTo(storyMap);
     pasNoPetaStory();
@@ -201,7 +199,7 @@ function bukaStory(){
 function tutupStory(){document.getElementById('storyOverlay').style.display='none'; try{ if(document.exitFullscreen) document.exitFullscreen(); }catch(e){} }
 async function downloadStory(){
   pasNoPetaStory();
-  await new Promise(r=>setTimeout(r,500));
+  await new Promise(r=>setTimeout(r,800));
   let btnDL=document.getElementById('floatDownload');
   let btnClose=document.getElementById('floatClose');
   let btnTengah=document.getElementById('floatTengah');
@@ -209,11 +207,10 @@ async function downloadStory(){
   await new Promise(r=>setTimeout(r,700));
   try{
     let el=document.getElementById('storyOverlay');
-    // backgroundColor: null = TRANSPARAN, gak ono background!
-    let canvas=await html2canvas(el,{useCORS:true,scale:3,backgroundColor:null,width:el.offsetWidth,height:el.offsetHeight,windowWidth:el.offsetWidth,windowHeight:el.offsetHeight,logging:false});
-    let a=document.createElement('a');a.download='story-tracker-tanpa-background-'+Date.now()+'.png';a.href=canvas.toDataURL('image/png',1.0);a.click();
-    alert('✅ TANPA BACKGROUND! Peta Full + Tulisan Melayang! Cek Galeri!');
-  }catch(e){ alert('Tombol wes ilang, saiki Screenshot (Power + Volume Mudun) - wes tanpa background!'); }
+    let canvas=await html2canvas(el,{useCORS:true,allowTaint:false,scale:3,backgroundColor:'#ffffff',width:el.offsetWidth,height:el.offsetHeight,windowWidth:el.offsetWidth,windowHeight:el.offsetHeight,logging:false});
+    let a=document.createElement('a');a.download='story-tracker-judul-ngisor-'+Date.now()+'.png';a.href=canvas.toDataURL('image/png',1.0);a.click();
+    alert('✅ JUDUL NGISOR + TANPA KREBET! Cek Galeri!');
+  }catch(e){ alert('Tombol wes ilang, saiki Screenshot (Power + Volume Mudun) - judul e wes ngisor!'); }
   setTimeout(()=>{btnDL.classList.remove('hide-ui');btnClose.classList.remove('hide-ui');btnTengah.classList.remove('hide-ui');},800);
 }
 function hapusHistori(index){
