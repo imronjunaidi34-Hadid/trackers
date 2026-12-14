@@ -3,10 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Tracker V18.7 - Anti Kepotong!</title>
+<title>Tracker V19 - Akurat</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
 body{background:#0f172a;color:white;padding:12px;padding-bottom:30px}
@@ -27,211 +26,261 @@ input[type=text]{width:100%;padding:13px;border-radius:10px;background:#0f172a;b
 .elev-box{background:#0f172a;border-radius:12px;padding:12px;margin-top:12px;border:1px solid #334155}
 canvas.elevCanvas{width:100%;height:110px;display:block;margin-top:8px;border-radius:8px;background:#020617}
 .elev-info{display:flex;justify-content:space-between;font-size:11px;color:#94a3b8;margin-top:6px}
-#storyOverlay{position:fixed;top:0;left:0;right:0;bottom:0;background:#fff;z-index:999;display:none;flex-direction:column;height:100dvh;width:100vw;overflow:hidden}
-#storyMap{height:100%;width:100%;position:absolute;top:0;left:0;right:0;bottom:0;background:#a7d489}
-#storyMap .leaflet-container{height:100%!important;width:100%!important;border-radius:0;background:#a7d489}
-.story-float-bottom{position:absolute;left:16px;right:16px;bottom:16px;z-index:1000;pointer-events:none}
-.story-top-row-bottom{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid rgba(0,0,0,.15);margin-bottom:12px}
-.story-judul{font-size:22px;font-weight:800;color:#111;text-shadow:0 1px 0 #fff,0 0 8px #fff,0 0 12px #fff}
-.story-strava{font-size:19px;font-weight:900;letter-spacing:1px;color:#111;font-style:italic;text-shadow:0 1px 0 #fff,0 0 8px #fff}
-.story-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;background:transparent;padding:0}
-.story-stats div{text-align:left;padding:0 8px;border-right:1px solid rgba(0,0,0,.25)}.story-stats div:last-child{border-right:none}.story-stats div:first-child{padding-left:0}
-.story-stats div span{font-size:11px;color:#222;display:block;text-shadow:0 1px 0 #fff,0 0 6px #fff}.story-stats div b{font-size:19px;color:#111;text-shadow:0 1px 0 #fff,0 0 8px #fff}
-.story-elev-label{display:flex;justify-content:space-between;font-size:11px;color:#222;text-shadow:0 1px 0 #fff,0 0 6px #fff;margin-top:14px}
-#floatDownload{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#111;color:white;border:none;padding:12px 20px;border-radius:30px;font-weight:800;z-index:1001;box-shadow:0 4px 20px rgba(0,0,0,.3);white-space:nowrap;font-size:13px}
-#floatTengah{position:absolute;top:52px;left:50%;transform:translateX(-50%);background:#fff;color:#000;border:1px solid #ddd;padding:8px 16px;border-radius:20px;font-weight:700;z-index:1001;font-size:12px;box-shadow:0 2px 10px rgba(0,0,0,.2)}
-#floatClose{position:absolute;top:52px;right:12px;background:rgba(0,0,0,.7);color:white;border:1px solid #fff;border-radius:50%;width:36px;height:36px;font-size:16px;z-index:1001}
-.hide-ui{display:none !important}
+#storyOverlay{position:fixed;inset:0;background:#fff;z-index:999;display:none;height:100dvh;width:100vw;overflow:hidden;align-items:center;justify-content:center}
+#storyCanvas{height:100dvh;width:auto;max-width:100vw;object-fit:contain}
+#floatDownload{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#111;color:white;border:none;padding:12px 20px;border-radius:30px;font-weight:800;z-index:1001;font-size:13px;white-space:nowrap}
+#floatClose{position:absolute;top:12px;right:12px;background:rgba(0,0,0,.7);color:white;border:1px solid #fff;border-radius:50%;width:36px;height:36px;font-size:16px;z-index:1001}
+#storyMsg{position:absolute;color:#111;font-weight:700}
 </style>
 </head>
 <body>
-<div class="header"><h1>🏃 TRACKER V18.7</h1><p>Anti Kepotong! • Warna Dewe-Dewe! • Start Finish!</p></div>
+<div class="header"><h1>🏃 TRACKER V19</h1><p>Rute akurat • Filter GPS • Story tanpa geser</p></div>
 <div class="card"><h3 style="font-size:14px;color:#94a3b8">📊 TOTAL</h3><div class="grid3" style="margin-top:10px"><div class="kotak"><b id="totalKm">0 KM</b><span>TOTAL</span></div><div class="kotak"><b id="totalKali">0x</b><span>KEGIATAN</span></div><div class="kotak"><b id="totalElev">0 m</b><span>TOTAL ELEV</span></div></div></div>
 <div class="card"><h3 style="font-size:14px;color:#94a3b8">📝 JUDUL KEGIATAN</h3><input type="text" id="judulKegiatan" value="Bromo Run Walk"></div>
-<div class="card"><h3 style="font-size:14px;color:#94a3b8">🚦 MODE - WARNA DEWE-DEWE!</h3><div class="mode-grid"><button class="mode-btn" id="btnJalan" onclick="pilihMode('jalan')">🚶<br>JALAN</button><button class="mode-btn aktif" id="btnLari" onclick="pilihMode('lari')">🏃<br>LARI</button><button class="mode-btn" id="btnSepeda" onclick="pilihMode('sepeda')">🚲<br>SEPEDA</button><button class="mode-btn" id="btnMotor" onclick="pilihMode('motor')">🏍️<br>MOTOR</button></div></div>
-<div class="card"><h3 style="font-size:14px;color:#94a3b8">📥 IMPORT GPX</h3><label class="btn btn-hijau" style="display:block;text-align:center" for="fileGpx">📥 IMPORT GPX</label><input type="file" id="fileGpx" accept=".gpx"><button class="btn btn-biru" onclick="contohBromo()">🌋 LIHAT CONTOH BROMO</button></div>
+<div class="card"><h3 style="font-size:14px;color:#94a3b8">🚦 MODE</h3><div class="mode-grid"><button class="mode-btn" id="btnJalan" onclick="pilihMode('jalan')">🚶<br>JALAN</button><button class="mode-btn aktif" id="btnLari" onclick="pilihMode('lari')">🏃<br>LARI</button><button class="mode-btn" id="btnSepeda" onclick="pilihMode('sepeda')">🚲<br>SEPEDA</button><button class="mode-btn" id="btnMotor" onclick="pilihMode('motor')">🏍️<br>MOTOR</button></div></div>
+<div class="card"><h3 style="font-size:14px;color:#94a3b8">📥 IMPORT GPX</h3><label class="btn btn-hijau" style="display:block;text-align:center" for="fileGpx">📥 IMPORT GPX</label><input type="file" id="fileGpx" accept=".gpx"><button class="btn btn-biru" onclick="contohBromo()">🌋 LIHAT CONTOH BROMO</button><p id="infoFilter" style="font-size:12px;color:#94a3b8;margin-top:8px"></p></div>
 <div id="hasil" style="display:none">
 <div id="map"></div>
-<div class="card"><h3 style="font-size:14px;color:#94a3b8">📊 HASIL</h3><div class="grid" style="margin-top:10px"><div class="kotak"><b id="statJarak">0 KM</b><span>JARAK</span></div><div class="kotak"><b id="statWaktu">0</b><span>DURASI</span></div><div class="kotak"><b id="statElev">0 m</b><span>KENAIKAN ELEV</span></div><div class="kotak"><b id="statPace">--</b><span id="labelPace">PACE</span></div></div>
-<div class="elev-box"><h4>⛰️ GRAFIK ELEVASI - NAIK TURUN</h4><canvas id="elevChart" class="elevCanvas" width="1020" height="330"></canvas><div class="elev-info"><span id="elevMin">Min: - m</span><span id="elevMax">Max: - m</span><span id="elevGain">Naik: - m</span></div></div>
-<button class="btn btn-oranye" onclick="bukaStory()">🔥 BUAT STORY TRACKER - ANTI KEPOTONG!</button>
+<div class="card"><h3 style="font-size:14px;color:#94a3b8">📊 HASIL</h3><div class="grid" style="margin-top:10px"><div class="kotak"><b id="statJarak">0 KM</b><span>JARAK</span></div><div class="kotak"><b id="statWaktu">0</b><span>WAKTU GERAK</span></div><div class="kotak"><b id="statElev">0 m</b><span>KENAIKAN ELEV</span></div><div class="kotak"><b id="statPace">--</b><span id="labelPace">PACE</span></div></div>
+<div class="elev-box"><h4>⛰️ GRAFIK ELEVASI</h4><canvas id="elevChart" class="elevCanvas" width="1020" height="330"></canvas><div class="elev-info"><span id="elevMin">Min: - m</span><span id="elevMax">Max: - m</span><span id="elevGain">Naik: - m</span></div></div>
+<button class="btn btn-oranye" onclick="bukaStory()">🔥 BUAT STORY TRACKER</button>
 </div>
 </div>
 <div class="card"><h3 style="font-size:14px;color:#94a3b8">🕘 HISTORI</h3><div id="listHistori" style="margin-top:8px"></div><button class="btn btn-merah" id="btnHapusSemua" onclick="hapusSemuaHistori()" style="display:none">🗑️ HAPUS SEMUA HISTORI</button></div>
 
 <div id="storyOverlay">
 <button id="floatClose" onclick="tutupStory()">✕</button>
-<button id="floatDownload" onclick="downloadStory()">📸 DOWNLOAD - ANTI KEPOTONG!</button>
-<button id="floatTengah" onclick="pasNoPetaStory()">🎯 TENGAH-NO MANEH</button>
-<div id="storyMap"></div>
-<div class="story-float-bottom">
-<div class="story-top-row-bottom"><div class="story-judul" id="sJudul">Bromo Run Walk</div><div class="story-strava">TRACKER</div></div>
-<div class="story-stats"><div><span>Jarak</span><b id="sJarak">21,23 km</b></div><div><span>Kenaikan Elev.</span><b id="sElev">422 m</b></div><div><span>Waktu</span><b id="sWaktu">5j 44m</b></div></div>
-<div class="story-elev-label"><span>ELEVASI - NAIK TURUN</span><span id="sElevInfo">422 m • Max 2520 m</span></div>
-<canvas id="storyElevChart" style="width:100%;height:62px;display:block;margin-top:6px;background:transparent" width="1020" height="186"></canvas>
-</div>
+<button id="floatDownload" onclick="copyStory()">📋 COPY</button>
+<span id="storyMsg">Nggambar peta…</span>
+<canvas id="storyCanvas" width="1080" height="1920"></canvas>
+<canvas id="storyElevChart" width="1020" height="186" style="display:none"></canvas>
 </div>
 
 <script>
-let map, storyMap; let modeAktif='lari'; let dataTitik=[]; let dataJarak=0; let dataDurasi=0; let dataElev=0;
+let map; let modeAktif='lari'; let dataTitik=[]; let dataJarak=0; let dataDurasi=0; let dataElev=0;
 let histori=JSON.parse(localStorage.getItem('tracker_histori_v17')||'[]');
+const MAX_V={jalan:5,lari:8,sepeda:20,motor:45}; // m/s, batas kecepatan wajar per mode
+
 function pilihMode(m){
   modeAktif=m;
-  ['jalan','lari','sepeda','motor'].forEach(x=>{let el=document.getElementById('btn'+x.charAt(0).toUpperCase()+x.slice(1)); if(el) el.classList.remove('aktif');});
-  let btnAktif=document.getElementById('btn'+m.charAt(0).toUpperCase()+m.slice(1)); if(btnAktif) btnAktif.classList.add('aktif');
-  let lbl=document.getElementById('labelPace'); if(lbl) lbl.innerText=(m=='sepeda'||m=='motor')?'KECEPATAN':'PACE';
+  ['jalan','lari','sepeda','motor'].forEach(x=>{let el=document.getElementById('btn'+x[0].toUpperCase()+x.slice(1)); if(el) el.classList.remove('aktif');});
+  document.getElementById('btn'+m[0].toUpperCase()+m.slice(1)).classList.add('aktif');
+  document.getElementById('labelPace').innerText=(m=='sepeda'||m=='motor')?'KECEPATAN':'PACE';
 }
-function warnaJalur(){
-  if(modeAktif=='sepeda') return '#2563eb';
-  if(modeAktif=='motor') return '#9333ea';
-  return '#FC4C02';
+function warnaJalur(){ return modeAktif=='sepeda'?'#2563eb':(modeAktif=='motor'?'#9333ea':'#FC4C02'); }
+function hitungJarak(a,b,c,d){let R=6371000,p=Math.PI/180,dLat=(c-a)*p,dLon=(d-b)*p;let x=Math.sin(dLat/2)**2+Math.cos(a*p)*Math.cos(c*p)*Math.sin(dLon/2)**2;return R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));}
+function formatWaktu(s){let j=Math.floor(s/3600),m=Math.round((s%3600)/60);if(m==60){j++;m=0;}return j>0?j+"j "+m+"m":m+"m";}
+
+// ===== PARSE + FILTER GPX =====
+function parseGpx(text){
+  let xml=new DOMParser().parseFromString(text,"text/xml");
+  let pts=[...xml.getElementsByTagName("trkpt")];
+  if(!pts.length) pts=[...xml.getElementsByTagName("rtept")];
+  let raw=[];
+  pts.forEach(p=>{
+    let lat=parseFloat(p.getAttribute("lat")),lon=parseFloat(p.getAttribute("lon"));
+    if(!isFinite(lat)||!isFinite(lon)||(lat==0&&lon==0)) return;
+    let e=p.getElementsByTagName("ele")[0], t=p.getElementsByTagName("time")[0], h=p.getElementsByTagName("hdop")[0];
+    let ele=e?parseFloat(e.textContent):NaN;
+    raw.push({lat,lon,ele:isFinite(ele)?ele:null,t:t?new Date(t.textContent).getTime()/1000:null,hdop:h?parseFloat(h.textContent):0});
+  });
+  let vmax=MAX_V[modeAktif], keep=[], buang=0;
+  raw.forEach(p=>{
+    if(p.hdop>10){buang++;return;}
+    let L=keep[keep.length-1];
+    if(L){
+      let d=hitungJarak(L.lat,L.lon,p.lat,p.lon);
+      if(d<1){buang++;return;}
+      if(p.t!=null&&L.t!=null){
+        let dt=p.t-L.t; if(dt<=0){buang++;return;}
+        if(d/dt>vmax*1.5){buang++;return;}
+      } else if(d>500){buang++;return;}
+    }
+    keep.push(p);
+  });
+  return {raw:raw.length,keep,buang};
 }
+function haluskanElevasi(keep){
+  let e=keep.map(p=>p.ele), last=0;
+  e=e.map(v=>{if(v==null)return last;last=v;return v;});
+  let W=5, s=e.map((_,i)=>{let a=Math.max(0,i-W),b=Math.min(e.length-1,i+W),sum=0;for(let k=a;k<=b;k++)sum+=e[k];return sum/(b-a+1);});
+  return s;
+}
+function hitungKenaikan(s,thr){ // hysteresis threshold
+  let gain=0, ref=s[0]||0;
+  for(let i=1;i<s.length;i++){
+    if(s[i]-ref>=thr){gain+=s[i]-ref;ref=s[i];}
+    else if(ref-s[i]>=thr){ref=s[i];}
+  }
+  return Math.round(gain);
+}
+function hitungWaktuGerak(keep){
+  if(keep.length<2||keep[0].t==null) return {gerak:0,total:0};
+  let gerak=0;
+  for(let i=1;i<keep.length;i++){
+    let dt=keep[i].t-keep[i-1].t, d=hitungJarak(keep[i-1].lat,keep[i-1].lon,keep[i].lat,keep[i].lon);
+    if(dt>0&&dt<=60&&d/dt>=0.3) gerak+=dt;
+  }
+  return {gerak,total:keep[keep.length-1].t-keep[0].t};
+}
+
+document.getElementById('fileGpx').addEventListener('change',function(e){
+  let file=e.target.files[0]; if(!file) return;
+  let r=new FileReader(); r.onload=function(ev){
+    let g=parseGpx(ev.target.result);
+    if(g.keep.length<2){alert('GPX kosong utawa titik kurang teko 2.');return;}
+    let sm=haluskanElevasi(g.keep);
+    let titik=g.keep.map((p,i)=>[p.lat,p.lon,Math.round(sm[i]*10)/10]);
+    let jarak=0; for(let i=1;i<titik.length;i++) jarak+=hitungJarak(titik[i-1][0],titik[i-1][1],titik[i][0],titik[i][1]);
+    let w=hitungWaktuGerak(g.keep);
+    let adaWaktu=g.keep[0].t!=null;
+    document.getElementById('infoFilter').innerText='Titik: '+g.raw+' → dipakai '+g.keep.length+' (dibuang '+g.buang+')'+(adaWaktu?' • Waktu total '+formatWaktu(w.total):' • GPX ora ana waktu');
+    prosesData(titik,jarak,w.gerak,hitungKenaikan(sm,3),true);
+    e.target.value='';
+  }; r.readAsText(file);
+});
+
 function contohBromo(){
   let titik=[[-7.942,112.953,2100],[-7.945,112.950,2150],[-7.950,112.945,2200],[-7.955,112.940,2250],[-7.960,112.935,2300],[-7.965,112.930,2350],[-7.970,112.935,2400],[-7.975,112.940,2450],[-7.980,112.945,2500],[-7.985,112.950,2520],[-7.990,112.955,2500],[-7.985,112.960,2450],[-7.980,112.965,2400],[-7.970,112.970,2350],[-7.960,112.975,2300],[-7.950,112.970,2250],[-7.945,112.960,2150]];
   prosesData(titik,21230,5*3600+44*60,422,true);
 }
-document.getElementById('fileGpx').addEventListener('change',function(e){
-  let file=e.target.files[0]; if(!file) return;
-  let r=new FileReader(); r.onload=function(ev){
-    let xml=new DOMParser().parseFromString(ev.target.result,"text/xml");
-    let pts=xml.getElementsByTagName("trkpt"); let titik=[]; let jarak=0; let wArr=[]; let elevTotal=0;
-    for(let i=0;i<pts.length;i++){let lat=parseFloat(pts[i].getAttribute("lat"));let lon=parseFloat(pts[i].getAttribute("lon"));let eEl=pts[i].getElementsByTagName("ele")[0];let ele=eEl?parseFloat(eEl.textContent):0;let tEl=pts[i].getElementsByTagName("time")[0];if(tEl)wArr.push(new Date(tEl.textContent));titik.push([lat,lon,ele]);}
-    for(let i=1;i<titik.length;i++){jarak+=hitungJarak(titik[i-1][0],titik[i-1][1],titik[i][0],titik[i][1]);let d=titik[i][2]-titik[i-1][2];if(d>0)elevTotal+=d;}
-    let dur=28*60; if(wArr.length>=2){dur=(wArr[wArr.length-1]-wArr[0])/1000; if(dur<=0)dur=28*60;}
-    prosesData(titik,jarak,dur,Math.round(elevTotal),true);
-  }; r.readAsText(file);
-});
-function hitungJarak(a,b,c,d){let R=6371000;let dLat=(c-a)*Math.PI/180;let dLon=(d-b)*Math.PI/180;let x=Math.sin(dLat/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(dLon/2)**2;return R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));}
-function formatWaktu(detik){let j=Math.floor(detik/3600);let m=Math.round((detik%3600)/60);if(j>0)return j+"j "+m+"m";return m+"m";}
-function gambarGrafik(canvasId, titik, untukStory){
+
+// ===== GRAFIK ELEVASI =====
+function gambarGrafik(canvasId,titik,untukStory){
   let cv=document.getElementById(canvasId); if(!cv||!titik||titik.length<2) return;
-  let ctx=cv.getContext('2d'); let W=cv.width, H=cv.height;
-  ctx.clearRect(0,0,W,H);
-  let elevs=titik.map(t=>t[2]||0); let min=Math.min(...elevs); let max=Math.max(...elevs); let range=(max-min)||1;
-  let scale = W / 340;
-  let warna = warnaJalur();
-  if(untukStory){
-    ctx.strokeStyle='rgba(0,0,0,.15)'; ctx.lineWidth=1*scale;
-    for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(0,H*i/4);ctx.lineTo(W,H*i/4);ctx.stroke();}
-    ctx.beginPath(); ctx.moveTo(0,H);
-    elevs.forEach((e,i)=>{let x=i/(elevs.length-1)*W; let y=H-8*scale-((e-min)/range)*(H-18*scale); if(i==0)ctx.moveTo(x,y); else ctx.lineTo(x,y);});
-    ctx.lineTo(W,H); ctx.closePath(); ctx.fillStyle='rgba(0,0,0,.06)'; ctx.fill();
-    ctx.beginPath(); elevs.forEach((e,i)=>{let x=i/(elevs.length-1)*W; let y=H-8*scale-((e-min)/range)*(H-18*scale); if(i==0)ctx.moveTo(x,y); else ctx.lineTo(x,y);});
-    ctx.strokeStyle=warna; ctx.lineWidth=7; ctx.lineJoin='round'; ctx.stroke();
-    let idxMax=elevs.indexOf(max); let xM=idxMax/(elevs.length-1)*W; let yM=H-8*scale-((max-min)/range)*(H-18*scale);
-    ctx.fillStyle=warna; ctx.beginPath(); ctx.arc(xM,yM,12,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(xM,yM,5,0,Math.PI*2); ctx.fill();
-  } else {
-    ctx.strokeStyle='rgba(255,255,255,.12)'; ctx.lineWidth=1*scale;
-    for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(0,H*i/4);ctx.lineTo(W,H*i/4);ctx.stroke();}
-    ctx.beginPath(); ctx.moveTo(0,H);
-    elevs.forEach((e,i)=>{let x=i/(elevs.length-1)*W; let y=H-8*scale-((e-min)/range)*(H-18*scale); if(i==0)ctx.moveTo(x,y); else ctx.lineTo(x,y);});
-    ctx.lineTo(W,H); ctx.closePath(); ctx.fillStyle='rgba(252,76,2,.28)'; ctx.fill();
-    ctx.beginPath(); elevs.forEach((e,i)=>{let x=i/(elevs.length-1)*W; let y=H-8*scale-((e-min)/range)*(H-18*scale); if(i==0)ctx.moveTo(x,y); else ctx.lineTo(x,y);});
-    ctx.strokeStyle=warna; ctx.lineWidth=7; ctx.lineJoin='round'; ctx.stroke();
-    let idxMax=elevs.indexOf(max); let xM=idxMax/(elevs.length-1)*W; let yM=H-8*scale-((max-min)/range)*(H-18*scale);
-    ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(xM,yM,12,0,Math.PI*2); ctx.fill();
-  }
-  return {min,max};
+  let ctx=cv.getContext('2d'),W=cv.width,H=cv.height; ctx.clearRect(0,0,W,H);
+  let elevs=titik.map(t=>t[2]||0),min=Math.min(...elevs),max=Math.max(...elevs),range=(max-min)||1,sc=W/340,warna=warnaJalur();
+  let X=i=>i/(elevs.length-1)*W, Y=e=>H-8*sc-((e-min)/range)*(H-18*sc);
+  ctx.strokeStyle=untukStory?'rgba(0,0,0,.15)':'rgba(255,255,255,.12)';ctx.lineWidth=sc;
+  for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(0,H*i/4);ctx.lineTo(W,H*i/4);ctx.stroke();}
+  ctx.beginPath();ctx.moveTo(0,H);elevs.forEach((e,i)=>ctx.lineTo(X(i),Y(e)));ctx.lineTo(W,H);ctx.closePath();
+  ctx.fillStyle=untukStory?'rgba(0,0,0,.06)':'rgba(252,76,2,.28)';ctx.fill();
+  ctx.beginPath();elevs.forEach((e,i)=>i?ctx.lineTo(X(i),Y(e)):ctx.moveTo(X(i),Y(e)));
+  ctx.strokeStyle=warna;ctx.lineWidth=7;ctx.lineJoin='round';ctx.stroke();
+  let im=elevs.indexOf(max);ctx.fillStyle=untukStory?warna:'#fff';ctx.beginPath();ctx.arc(X(im),Y(max),12,0,Math.PI*2);ctx.fill();
+  if(untukStory){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(X(im),Y(max),5,0,Math.PI*2);ctx.fill();}
+  return {min:Math.round(min),max:Math.round(max)};
 }
-// BARU V18.7: ANTI KEPOTONG - Pake fitBounds, gak tebak-tebak zoom!
-function pasNoPetaStory(){
-  if(!storyMap || !dataTitik.length) return;
-  storyMap.invalidateSize();
-  let latlngs=dataTitik.map(t=>[t[0],t[1]]);
-  // fitBounds: Peta otomatis ngepasno kabeh jalur, gak kepotong!
-  // paddingTopLeft: [30, 90] = atas dikasih jarak 90px ben gak ketutupan tombol DOWNLOAD
-  // paddingBottomRight: [30, 260] = bawah dikasih jarak 260px ben gak ketutupan Judul + Stats + Grafik!
-  storyMap.fitBounds(latlngs, {paddingTopLeft:[30,90], paddingBottomRight:[30,260], animate:false, maxZoom:16});
-}
-function pasNoPetaAplikasi(){
-  if(!map || !dataTitik.length) return;
-  let latlngs=dataTitik.map(t=>[t[0],t[1]]);
-  map.fitBounds(latlngs, {padding:[30,30], animate:false, maxZoom:16});
-}
+
+function pasNoPetaAplikasi(){ if(map&&dataTitik.length) map.fitBounds(dataTitik.map(t=>[t[0],t[1]]),{padding:[30,30],animate:false,maxZoom:16}); }
+
 function prosesData(titik,jarakMeter,durasiDetik,elev,simpan){
   dataTitik=titik;dataJarak=jarakMeter;dataDurasi=durasiDetik;dataElev=elev;
   document.getElementById('hasil').style.display='block';
   let km=jarakMeter/1000;
   document.getElementById('statJarak').innerText=km.toFixed(2)+" KM";
-  document.getElementById('statWaktu').innerText=formatWaktu(durasiDetik);
+  document.getElementById('statWaktu').innerText=durasiDetik>0?formatWaktu(durasiDetik):'--';
   document.getElementById('statElev').innerText=elev+" m";
-  let paceDetik=km>0?durasiDetik/km:0;let pm=Math.floor(paceDetik/60);let ps=Math.round(paceDetik%60);
-  if(modeAktif=='sepeda'||modeAktif=='motor'){ document.getElementById('statPace').innerText=Math.round(km/(durasiDetik/3600))+" km/jam"; } else { document.getElementById('statPace').innerText=pm+":"+String(ps).padStart(2,'0')+" /KM"; }
+  let pEl=document.getElementById('statPace');
+  if(durasiDetik<=0||km<=0) pEl.innerText='--';
+  else if(modeAktif=='sepeda'||modeAktif=='motor') pEl.innerText=(km/(durasiDetik/3600)).toFixed(1)+" km/jam";
+  else {let pd=durasiDetik/km,pm=Math.floor(pd/60),ps=Math.round(pd%60);if(ps==60){pm++;ps=0;}pEl.innerText=pm+":"+String(ps).padStart(2,'0')+" /KM";}
   if(map)map.remove();
   map=L.map('map').setView([titik[0][0],titik[0][1]],13);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap',detectRetina:true,maxZoom:19}).addTo(map);
-  let latlngs=titik.map(t=>[t[0],t[1]]);
-  L.polyline(latlngs,{color:warnaJalur(),weight:4,lineJoin:'round',lineCap:'round'}).addTo(map);
-  L.circleMarker(latlngs[0],{radius:10,fillColor:'#22c55e',color:'#fff',weight:3,fillOpacity:1}).addTo(map).bindPopup("🟢 START - MULAI");
-  L.circleMarker(latlngs[latlngs.length-1],{radius:10,fillColor:'#ef4444',color:'#fff',weight:3,fillOpacity:1}).addTo(map).bindPopup("🔴 FINISH - SELESAI");
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{subdomains:'abcd',attribution:'© OpenStreetMap © CARTO',maxZoom:19}).addTo(map);
+  let ll=titik.map(t=>[t[0],t[1]]);
+  L.polyline(ll,{color:warnaJalur(),weight:4,lineJoin:'round',lineCap:'round'}).addTo(map);
+  L.circleMarker(ll[0],{radius:10,fillColor:'#22c55e',color:'#fff',weight:3,fillOpacity:1}).addTo(map).bindPopup("🟢 START");
+  L.circleMarker(ll[ll.length-1],{radius:10,fillColor:'#ef4444',color:'#fff',weight:3,fillOpacity:1}).addTo(map).bindPopup("🔴 FINISH");
   pasNoPetaAplikasi();
   let info=gambarGrafik('elevChart',titik,false);
   if(info){document.getElementById('elevMin').innerText='Min: '+info.min+' m';document.getElementById('elevMax').innerText='Max: '+info.max+' m';document.getElementById('elevGain').innerText='Naik: '+elev+' m';}
-  if(simpan){histori.unshift({judul:document.getElementById('judulKegiatan').value||'Lari',jarak:km,waktu:formatWaktu(durasiDetik),elev:elev,mode:modeAktif,tgl:new Date().toLocaleDateString('id-ID')});localStorage.setItem('tracker_histori_v17',JSON.stringify(histori));tampilHistori();}
+  if(simpan){histori.unshift({judul:document.getElementById('judulKegiatan').value||'Lari',jarak:km,waktu:durasiDetik>0?formatWaktu(durasiDetik):'--',elev:elev,mode:modeAktif,tgl:new Date().toLocaleDateString('id-ID')});localStorage.setItem('tracker_histori_v17',JSON.stringify(histori));tampilHistori();}
   document.getElementById('hasil').scrollIntoView({behavior:'smooth'});
 }
-function bukaStory(){
-  document.getElementById('storyOverlay').style.display='flex';
-  try{ if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); }catch(e){}
-  document.getElementById('sJudul').innerText=document.getElementById('judulKegiatan').value||'Bromo Run Walk';
-  document.getElementById('sJarak').innerText=(dataJarak/1000).toFixed(2).replace('.',',')+" km";
-  document.getElementById('sElev').innerText=dataElev+" m";
-  document.getElementById('sWaktu').innerText=formatWaktu(dataDurasi);
-  let elevs=dataTitik.map(t=>t[2]||0); let mx=Math.max(...elevs);
-  document.getElementById('sElevInfo').innerText=dataElev+' m • Max '+mx+' m';
-  setTimeout(()=>{
-    if(storyMap)storyMap.remove();
-    storyMap=L.map('storyMap',{zoomControl:false,attributionControl:false}).setView([dataTitik[0][0],dataTitik[0][1]],13);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{detectRetina:true,maxZoom:19,crossOrigin:true}).addTo(storyMap);
-    let latlngs=dataTitik.map(t=>[t[0],t[1]]);
-    L.polyline(latlngs,{color:warnaJalur(),weight:6,lineJoin:'round',lineCap:'round'}).addTo(storyMap);
-    L.circleMarker(latlngs[0],{radius:13,fillColor:'#22c55e',color:'#fff',weight:4,fillOpacity:1}).addTo(storyMap);
-    L.circleMarker(latlngs[latlngs.length-1],{radius:13,fillColor:'#ef4444',color:'#fff',weight:4,fillOpacity:1}).addTo(storyMap);
-    pasNoPetaStory();
-    setTimeout(pasNoPetaStory,500);
-    setTimeout(pasNoPetaStory,1000);
-    gambarGrafik('storyElevChart',dataTitik,true);
-  },250);
-}
-function tutupStory(){document.getElementById('storyOverlay').style.display='none'; try{ if(document.exitFullscreen) document.exitFullscreen(); }catch(e){} }
-async function downloadStory(){
-  pasNoPetaStory();
-  await new Promise(r=>setTimeout(r,800));
-  let btnDL=document.getElementById('floatDownload');
-  let btnClose=document.getElementById('floatClose');
-  let btnTengah=document.getElementById('floatTengah');
-  btnDL.classList.add('hide-ui'); btnClose.classList.add('hide-ui'); btnTengah.classList.add('hide-ui');
-  await new Promise(r=>setTimeout(r,700));
-  try{
-    let el=document.getElementById('storyOverlay');
-    let canvas=await html2canvas(el,{useCORS:true,allowTaint:false,scale:3,backgroundColor:'#ffffff',width:el.offsetWidth,height:el.offsetHeight,windowWidth:el.offsetWidth,windowHeight:el.offsetHeight,logging:false});
-    let a=document.createElement('a');a.download='story-tracker-anti-kepotong-'+Date.now()+'.png';a.href=canvas.toDataURL('image/png',1.0);a.click();
-    alert('✅ ANTI KEPOTONG! Jalur Utuh! Cek Galeri!');
-  }catch(e){ alert('Tombol wes ilang, saiki Screenshot (Power + Volume Mudun) - jalur e wes utuh!'); }
-  setTimeout(()=>{btnDL.classList.remove('hide-ui');btnClose.classList.remove('hide-ui');btnTengah.classList.remove('hide-ui');},800);
-}
-function hapusHistori(index){
-  if(!confirm('Hapus histori "'+histori[index].judul+' - '+histori[index].jarak.toFixed(2)+' KM" ?')) return;
-  histori.splice(index,1);
-  localStorage.setItem('tracker_histori_v17',JSON.stringify(histori));
-  tampilHistori();
-}
-function hapusSemuaHistori(){
-  if(!confirm('Hapus SEMUA histori? Total '+histori.length+' kegiatan bakal ilang!')) return;
-  histori=[];
-  localStorage.setItem('tracker_histori_v17',JSON.stringify(histori));
-  tampilHistori();
-}
-function tampilHistori(){
-  let el=document.getElementById('listHistori');let tot=0,totElev=0;histori.forEach(h=>{tot+=h.jarak;totElev+=h.elev;});
-  document.getElementById('totalKm').innerText=tot.toFixed(1)+" KM";document.getElementById('totalKali').innerText=histori.length+"x";document.getElementById('totalElev').innerText=totElev+" m";
-  document.getElementById('btnHapusSemua').style.display=histori.length>0?'block':'none';
-  if(histori.length==0){el.innerHTML='<p style="color:#94a3b8;font-size:13px">Belum ada histori</p>';return;}
-  el.innerHTML='';histori.forEach((h,i)=>{
-    let icon = h.mode=='sepeda'?'🚲':(h.mode=='motor'?'🏍️':(h.mode=='jalan'?'🚶':'🏃'));
-    el.innerHTML+=`<div class="hist-item"><div><b>${icon} ${h.judul} - ${h.jarak.toFixed(2)} KM</b><span style="font-size:12px;color:#94a3b8">${h.tgl} • ${h.waktu} • Elev ${h.elev} m</span></div><button class="btn-hapus" onclick="hapusHistori(${i})">🗑️ Hapus</button></div>`;
+
+// ===== STORY: digambar langsung nang canvas (ora nganggo html2canvas) =====
+const TILE_SRC=[
+  (z,x,y)=>'https://'+'abcd'[(x+y)%4]+'.basemaps.cartocdn.com/rastertiles/voyager/'+z+'/'+x+'/'+y+'.png',
+  (z,x,y)=>'https://tile.openstreetmap.org/'+z+'/'+x+'/'+y+'.png'
+];
+let tileGagal=0;
+function muatSatu(url){
+  return new Promise(res=>{
+    let im=new Image(); im.crossOrigin='anonymous';
+    let t=setTimeout(()=>res(null),8000);
+    im.onload=()=>{clearTimeout(t);res(im);}; im.onerror=()=>{clearTimeout(t);res(null);};
+    im.src=url;
   });
+}
+async function muatTile(z,x,y){
+  let n=2**z; x=((x%n)+n)%n; if(y<0||y>=n) return null;
+  for(let f of TILE_SRC){let im=await muatSatu(f(z,x,y)); if(im) return im;}
+  tileGagal++; return null;
+}
+const mx=(lon,z)=>256*2**z*(lon+180)/360;
+const my=(lat,z)=>{let r=lat*Math.PI/180;return 256*2**z*(0.5-Math.log(Math.tan(Math.PI/4+r/2))/(2*Math.PI));};
+
+async function renderStory(){
+  tileGagal=0;
+  let cv=document.getElementById('storyCanvas'),ctx=cv.getContext('2d'),W=1080,H=1920;
+  cv.width=W;cv.height=H; ctx.fillStyle='#e8e4dc';ctx.fillRect(0,0,W,H);
+  let lats=dataTitik.map(t=>t[0]),lons=dataTitik.map(t=>t[1]);
+  let minLa=Math.min(...lats),maxLa=Math.max(...lats),minLo=Math.min(...lons),maxLo=Math.max(...lons);
+  let padX=90,top=170,bot=560, aw=W-2*padX, ah=H-top-bot;
+  let sw=(mx(maxLo,0)-mx(minLo,0))||1e-6, sh=(my(minLa,0)-my(maxLa,0))||1e-6;
+  let zf=Math.min(16,Math.max(3,Math.log2(Math.min(aw/sw,ah/sh))));
+  let tz=Math.floor(zf), s=2**(zf-tz), ts=256*s;
+  let cx=(mx(minLo,zf)+mx(maxLo,zf))/2, cy=(my(minLa,zf)+my(maxLa,zf))/2;
+  let ox=W/2-cx, oy=top+ah/2-cy; // canvas = world px + offset
+  let toC=(la,lo)=>[mx(lo,zf)+ox,my(la,zf)+oy];
+  let x0=Math.floor((-ox)/ts),x1=Math.floor((W-ox)/ts),y0=Math.floor((-oy)/ts),y1=Math.floor((H-oy)/ts);
+  let jobs=[];
+  for(let tx=x0;tx<=x1;tx++)for(let ty=y0;ty<=y1;ty++) jobs.push(muatTile(tz,tx,ty).then(im=>{if(im)ctx.drawImage(im,tx*ts+ox,ty*ts+oy,ts+0.5,ts+0.5);}));
+  await Promise.all(jobs);
+  if(tileGagal>0) document.getElementById('floatDownload').title='Ubin gagal: '+tileGagal;
+  // rute
+  let col=warnaJalur();
+  ctx.lineJoin='round';ctx.lineCap='round';
+  ctx.beginPath();dataTitik.forEach((t,i)=>{let [x,y]=toC(t[0],t[1]);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});
+  ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=17;ctx.stroke();
+  ctx.strokeStyle=col;ctx.lineWidth=11;ctx.stroke();
+  let mk=(t,c)=>{let [x,y]=toC(t[0],t[1]);ctx.beginPath();ctx.arc(x,y,24,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.beginPath();ctx.arc(x,y,17,0,7);ctx.fillStyle=c;ctx.fill();};
+  mk(dataTitik[0],'#22c55e'); mk(dataTitik[dataTitik.length-1],'#ef4444');
+  // panel bawah
+  let g=ctx.createLinearGradient(0,H-bot,0,H-bot+90);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(255,255,255,.82)');
+  ctx.fillStyle=g;ctx.fillRect(0,H-bot,W,90);ctx.fillStyle='rgba(255,255,255,.82)';ctx.fillRect(0,H-bot+90,W,bot-90);
+  let judul=document.getElementById('judulKegiatan').value||'Bromo Run Walk';
+  let elevs=dataTitik.map(t=>t[2]||0),mxE=Math.round(Math.max(...elevs));
+  ctx.fillStyle='#111';ctx.textBaseline='alphabetic';
+  ctx.font='800 68px "Segoe UI",Arial,sans-serif';ctx.textAlign='left';ctx.fillText(judul,48,H-420);
+  ctx.font='italic 900 56px "Segoe UI",Arial,sans-serif';ctx.textAlign='right';ctx.fillText('TRACKER',W-48,H-420);
+  ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(48,H-385,W-96,2);
+  let st=[['Jarak',(dataJarak/1000).toFixed(2).replace('.',',')+' km'],['Kenaikan Elev.',dataElev+' m'],['Waktu',dataDurasi>0?formatWaktu(dataDurasi):'--']],xs=[48,400,730];
+  st.forEach((a,i)=>{ctx.textAlign='left';ctx.fillStyle='#222';ctx.font='500 40px "Segoe UI",Arial,sans-serif';ctx.fillText(a[0],xs[i],H-325);ctx.fillStyle='#111';ctx.font='800 70px "Segoe UI",Arial,sans-serif';ctx.fillText(a[1],xs[i],H-250);
+    if(i>0){ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(xs[i]-24,H-355,2,130);}});
+  ctx.fillStyle='#222';ctx.font='500 36px "Segoe UI",Arial,sans-serif';ctx.textAlign='left';ctx.fillText('ELEVASI - NAIK TURUN',48,H-185);
+  ctx.textAlign='right';ctx.fillText(dataElev+' m • Max '+mxE+' m',W-48,H-185);
+  gambarGrafik('storyElevChart',dataTitik,true);
+  ctx.drawImage(document.getElementById('storyElevChart'),48,H-165,W-96,(W-96)*186/1020);
+}
+async function bukaStory(){
+  let ov=document.getElementById('storyOverlay');ov.style.display='flex';
+  document.getElementById('storyMsg').style.display='block';
+  try{await renderStory();if(tileGagal>0)alert('Ana '+tileGagal+' ubin peta gagal dimuat. Cek internet utawa buka file-e teko https.');}catch(e){alert('Gagal nggambar story: '+e.message);}
+  document.getElementById('storyMsg').style.display='none';
+}
+function tutupStory(){document.getElementById('storyOverlay').style.display='none';}
+async function copyStory(){
+  let btn=document.getElementById('floatDownload'),cv=document.getElementById('storyCanvas');
+  try{
+    await navigator.clipboard.write([new ClipboardItem({'image/png':new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(new Error('blob kosong')),'image/png'))})]);
+    btn.innerText='✅ KECOPY! Tempel nang Story';
+  }catch(e){
+    btn.innerText='❌ Gagal copy - tekan lawas gambar / screenshot';
+  }
+  setTimeout(()=>{btn.innerText='📋 COPY';},2500);
+}
+
+function hapusHistori(i){if(!confirm('Hapus "'+histori[i].judul+' - '+histori[i].jarak.toFixed(2)+' KM" ?'))return;histori.splice(i,1);localStorage.setItem('tracker_histori_v17',JSON.stringify(histori));tampilHistori();}
+function hapusSemuaHistori(){if(!confirm('Hapus SEMUA histori? ('+histori.length+' kegiatan)'))return;histori=[];localStorage.setItem('tracker_histori_v17',JSON.stringify(histori));tampilHistori();}
+function tampilHistori(){
+  let el=document.getElementById('listHistori'),tot=0,te=0;histori.forEach(h=>{tot+=h.jarak;te+=h.elev;});
+  document.getElementById('totalKm').innerText=tot.toFixed(1)+" KM";document.getElementById('totalKali').innerText=histori.length+"x";document.getElementById('totalElev').innerText=te+" m";
+  document.getElementById('btnHapusSemua').style.display=histori.length?'block':'none';
+  if(!histori.length){el.innerHTML='<p style="color:#94a3b8;font-size:13px">Belum ada histori</p>';return;}
+  el.innerHTML=histori.map((h,i)=>{let ic=h.mode=='sepeda'?'🚲':(h.mode=='motor'?'🏍️':(h.mode=='jalan'?'🚶':'🏃'));
+    return `<div class="hist-item"><div><b>${ic} ${h.judul} - ${h.jarak.toFixed(2)} KM</b><br><span style="font-size:12px;color:#94a3b8">${h.tgl} • ${h.waktu} • Elev ${h.elev} m</span></div><button class="btn-hapus" onclick="hapusHistori(${i})">🗑️ Hapus</button></div>`;}).join('');
 }
 tampilHistori();
 </script>
