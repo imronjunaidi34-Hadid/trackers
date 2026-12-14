@@ -3,7 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Tracker V19 - Akurat</title>
+<title>Tracker GPX</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
@@ -177,7 +181,7 @@ function prosesData(titik,jarakMeter,durasiDetik,elev,simpan){
   else {let pd=durasiDetik/km,pm=Math.floor(pd/60),ps=Math.round(pd%60);if(ps==60){pm++;ps=0;}pEl.innerText=pm+":"+String(ps).padStart(2,'0')+" /KM";}
   if(map)map.remove();
   map=L.map('map').setView([titik[0][0],titik[0][1]],13);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{subdomains:'abcd',attribution:'© OpenStreetMap © CARTO',maxZoom:19}).addTo(map);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap',maxZoom:19}).addTo(map);
   let ll=titik.map(t=>[t[0],t[1]]);
   L.polyline(ll,{color:warnaJalur(),weight:4,lineJoin:'round',lineCap:'round'}).addTo(map);
   L.circleMarker(ll[0],{radius:10,fillColor:'#22c55e',color:'#fff',weight:3,fillOpacity:1}).addTo(map).bindPopup("🟢 START");
@@ -191,8 +195,8 @@ function prosesData(titik,jarakMeter,durasiDetik,elev,simpan){
 
 // ===== STORY: digambar langsung nang canvas (ora nganggo html2canvas) =====
 const TILE_SRC=[
-  (z,x,y)=>'https://'+'abcd'[(x+y)%4]+'.basemaps.cartocdn.com/rastertiles/voyager/'+z+'/'+x+'/'+y+'.png',
-  (z,x,y)=>'https://tile.openstreetmap.org/'+z+'/'+x+'/'+y+'.png'
+  (z,x,y)=>'https://tile.openstreetmap.org/'+z+'/'+x+'/'+y+'.png',
+  (z,x,y)=>'https://'+'abc'[(x+y)%3]+'.tile.openstreetmap.fr/hot/'+z+'/'+x+'/'+y+'.png'
 ];
 let tileGagal=0;
 function muatSatu(url){
@@ -283,6 +287,7 @@ function tampilHistori(){
     return `<div class="hist-item"><div><b>${ic} ${h.judul} - ${h.jarak.toFixed(2)} KM</b><br><span style="font-size:12px;color:#94a3b8">${h.tgl} • ${h.waktu} • Elev ${h.elev} m</span></div><button class="btn-hapus" onclick="hapusHistori(${i})">🗑️ Hapus</button></div>`;}).join('');
 }
 tampilHistori();
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}
 </script>
 </body>
 </html>
